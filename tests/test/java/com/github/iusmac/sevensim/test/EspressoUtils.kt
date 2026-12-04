@@ -98,9 +98,8 @@ private class ImageCaptureViewAction(
         "capture view to image with Roborazzi")
 
     override fun perform(uiController: UiController, view: View) {
-        runUiThreadTasksIncludingDelayedTasks()
-
         if (!idleFor.isZero) {
+            uiController.loopMainThreadUntilIdle()
             uiController.loopMainThreadForAtLeast(idleFor.toMillis())
             // Make a full screen redraw starting from the view root to update animations
             view.viewRootImpl.view.updateDisplayListIfDirty()
