@@ -16,7 +16,6 @@ import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import android.view.View
-import android.view.ViewConfiguration
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -54,7 +53,7 @@ import com.github.iusmac.sevensim.test.TestUtils.setAreUiccApplicationsEnabled
 import com.github.iusmac.sevensim.test.TestUtils.useAospPlatformSignature
 import com.github.iusmac.sevensim.test.TestUtils.waitWorkerThreadLooperUntilIdle
 import com.github.iusmac.sevensim.test.actionOnChild
-import com.github.iusmac.sevensim.test.captureRoboImage
+import com.github.iusmac.sevensim.test.hideScrollingViewScrollbars
 import com.github.iusmac.sevensim.test.withPreferenceKey
 // Note: for a proper screenshot test of the SimListActivity, we shadow it with the
 // LauncherActivity, which proxies it through the MainActivity
@@ -216,7 +215,8 @@ class SimListActivityTest {
         fun `test full view when background usage restricted`() {
             shadowOf(mActivityManager).setBackgroundRestricted(true)
             onActivity {
-                onBanner().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onBanner().captureRoboImage()
             }
         }
 
@@ -281,7 +281,8 @@ class SimListActivityTest {
         fun `test full view when app signed with AOSP platform signature and not yet dismissed`() {
             useAospPlatformSignature(mApplicationContext, true)
             onActivity {
-                onBanner().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onBanner().captureRoboImage()
             }
         }
 
@@ -361,7 +362,8 @@ class SimListActivityTest {
 
             waitActivityWorkerThreadUntilIdle()
             shadowOf(Looper.getMainLooper()).idle()
-            onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+            onSimEntryAt(0).captureRoboImage()
         }
 
         @Test
@@ -395,7 +397,8 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI before capturing the initial state
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).captureRoboImage()
 
                 // Simulate timezone changed by 1 hour forward to reach Tuesday
                 mSystemTimeProvider.mutate().setNow(MONDAY_11_50_55PM.plusHours(1))
@@ -404,7 +407,7 @@ class SimListActivityTest {
 
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                onSimEntryAt(0).captureRoboImage()
 
                 // Simulate toggling the "Use 24-hour format" option in built-in Settings app
                 set24Hour(mApplicationContext, true)
@@ -413,7 +416,7 @@ class SimListActivityTest {
 
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                onSimEntryAt(0).captureRoboImage()
             }
         }
 
@@ -448,7 +451,8 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI before capturing the initial state
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).captureRoboImage()
             }
         }
 
@@ -483,7 +487,8 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI before capturing the initial state
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).captureRoboImage()
             }
         }
 
@@ -493,7 +498,8 @@ class SimListActivityTest {
             // Ensure ViewModel finished updating UI before capturing the initial state
             waitActivityWorkerThreadUntilIdle()
             shadowOf(Looper.getMainLooper()).idle()
-            onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+            onSimEntryAt(0).captureRoboImage()
 
             // Simulate SIM card insertion
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(
@@ -508,7 +514,7 @@ class SimListActivityTest {
             // Ensure ViewModel finished updating UI
             waitActivityWorkerThreadUntilIdle()
             shadowOf(Looper.getMainLooper()).idle()
-            onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            onSimEntryAt(0).captureRoboImage()
 
             // Simulate SIM card ejection
             shadowOf(mSubscriptionManager)
@@ -518,7 +524,7 @@ class SimListActivityTest {
             // Ensure ViewModel finished updating UI
             waitActivityWorkerThreadUntilIdle()
             shadowOf(Looper.getMainLooper()).idle()
-            onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            onSimEntryAt(0).captureRoboImage()
         }
 
         @Test
@@ -552,9 +558,10 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
-                onSimEntryAt(1).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
-                onSimEntryAt(2).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).captureRoboImage()
+                onSimEntryAt(1).captureRoboImage()
+                onSimEntryAt(2).captureRoboImage()
             }
         }
 
@@ -600,9 +607,8 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-
-                onSimEntryAt(0).perform(switchClick())
-                    .captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).perform(switchClick()).captureRoboImage()
             }
         }
 
@@ -623,9 +629,8 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-
-                onSimEntryAt(0).perform(switchClick())
-                    .captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).perform(switchClick()).captureRoboImage()
 
                 // Wait for the ViewModel to process the async SIM state change request
                 waitActivityWorkerThreadUntilIdle()
@@ -638,7 +643,7 @@ class SimListActivityTest {
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
 
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                onSimEntryAt(0).captureRoboImage()
             }
         }
 
@@ -656,8 +661,8 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).captureRoboImage()
 
                 // Simulate SIM subscription updated from built-in Settings app
                 shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(
@@ -673,7 +678,7 @@ class SimListActivityTest {
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
 
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                onSimEntryAt(0).captureRoboImage()
             }
         }
 
@@ -850,9 +855,10 @@ class SimListActivityTest {
                 // Ensure ViewModel finished updating UI
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
-                onSimEntryAt(0).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
-                onSimEntryAt(1).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
-                onSimEntryAt(2).captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onSimEntryAt(0).captureRoboImage()
+                onSimEntryAt(1).captureRoboImage()
+                onSimEntryAt(2).captureRoboImage()
             }
             onActivity {
                 captureRoboImages()
@@ -909,7 +915,8 @@ class SimListActivityTest {
         @Test
         @Config(minSdk = Q)
         fun `test should be grayed out when app signed with non-AOSP platform key`() = onActivity {
-            onPreference().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+            onPreference().captureRoboImage()
         }
 
         @Test
@@ -917,7 +924,8 @@ class SimListActivityTest {
         fun `test should not be grayed out when app signed with AOSP platform key`() {
             useAospPlatformSignature(mApplicationContext, true)
             onActivity {
-                onPreference().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onPreference().captureRoboImage()
             }
         }
 
@@ -943,8 +951,8 @@ class SimListActivityTest {
         @Test
         @Config(minSdk = Q)
         fun `test should be grayed out and contain package version name string`() = onActivity {
-            onPreferenceWithKey(R.string.sim_list_version_key)
-                .captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+            onPreferenceWithKey(R.string.sim_list_version_key).captureRoboImage()
         }
     }
 
@@ -1032,9 +1040,6 @@ private fun onViewPrescrolled(matcher: Matcher<View>): ViewInteraction =
 /** Creates a {@link ViewInteraction} that pre-scrolls to a preference matching the given key. */
 private fun onPreferenceWithKey(keyResId: Int): ViewInteraction =
     onViewPrescrolled(withPreferenceKey(keyResId))
-
-private val SCROLL_BAR_FADE_DURATION =
-    Duration.ofMillis(ViewConfiguration.getScrollBarFadeDuration().toLong())
 
 private val activityWorkerLooper
     get() = com.github.iusmac.sevensim.ui.sim.SimListActivity.sHandler?.looper
