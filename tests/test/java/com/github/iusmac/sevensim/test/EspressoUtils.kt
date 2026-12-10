@@ -7,6 +7,7 @@ import android.content.res.Resources
 import android.view.View
 import android.widget.TimePicker
 
+import androidx.core.view.ScrollingView
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup.PreferencePositionCallback
 import androidx.recyclerview.widget.ConcatAdapter
@@ -40,6 +41,7 @@ import junit.framework.AssertionFailedError
 import org.hamcrest.Description
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.*
+import org.hamcrest.TypeSafeMatcher
 
 import org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks
 
@@ -107,6 +109,36 @@ private class ImageCaptureViewAction(
 
         view.captureRoboImage()
     }
+}
+
+/** Returns a view action that will hide the view's vertical and horizontal scrollbars. */
+fun hideAllScrollbars(): ViewAction = HideAllScrollbarsViewAction()
+
+private class HideAllScrollbarsViewAction(): ViewAction {
+    override fun getConstraints(): Matcher<View> = any(View::class.java)
+
+    override fun getDescription(): String = String.format(Locale.ROOT,
+        "hide all scrollbars on the view")
+
+    override fun perform(uiController: UiController, view: View) {
+        view.isVerticalScrollBarEnabled = false
+        view.isHorizontalScrollBarEnabled = false
+        view.invalidate()
+        // Make a full screen redraw starting from the view root to reflect changes
+        view.viewRootImpl.view.updateDisplayListIfDirty()
+    }
+}
+
+fun isScrollingView() = object : TypeSafeMatcher<View>() {
+    override fun describeTo(description: Description) {
+        description.appendText("a view that implements ScrollingView interface (like RecyclerView)")
+    }
+
+    override fun matchesSafely(view: View): Boolean = view is ScrollingView
+}
+
+fun hideScrollingViewScrollbars() {
+    onView(isScrollingView()).perform(hideAllScrollbars())
 }
 
 /**
