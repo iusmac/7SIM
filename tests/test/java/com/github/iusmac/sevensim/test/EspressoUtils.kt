@@ -85,14 +85,27 @@ inline fun <reified A : Activity> ActivityLauncher(
  */
 fun ViewInteraction.captureRoboImage(
     idleFor: Duration,
-) = perform(ImageCaptureViewAction(idleFor))
+) = perform(ImageCaptureViewAction(idleFor, endAnimations = false))
+
+/**
+ * Capture an image of the desired view with Roborazzi, ensuring anything associated with that view
+ * and its children views that started animating before should already be in its final state.
+ */
+fun ViewInteraction.captureRoboImage(
+    endAnimations: Boolean
+) = perform(ImageCaptureViewAction(idleFor = Duration.ZERO, endAnimations))
 
 /** Like {@link ViewInteraction#captureRoboImage(Duration)}, but as a view action. */
 fun captureRoboImage(idleFor: Duration = Duration.ZERO): ViewAction =
-    ImageCaptureViewAction(idleFor)
+    ImageCaptureViewAction(idleFor, endAnimations = false)
+
+/** Like {@link ViewInteraction#captureRoboImage(Boolean)}, but as a view action. */
+fun captureRoboImage(endAnimations: Boolean): ViewAction =
+    ImageCaptureViewAction(idleFor = Duration.ZERO, endAnimations)
 
 private class ImageCaptureViewAction(
     val idleFor: Duration,
+    val endAnimations: Boolean,
 ): ViewAction {
     override fun getConstraints(): Matcher<View> = any(View::class.java)
 
@@ -105,6 +118,10 @@ private class ImageCaptureViewAction(
             uiController.loopMainThreadForAtLeast(idleFor.toMillis())
             // Make a full screen redraw starting from the view root to update animations
             view.viewRootImpl.view.updateDisplayListIfDirty()
+        }
+
+        if (endAnimations) {
+            view.jumpDrawablesToCurrentState()
         }
 
         view.captureRoboImage()

@@ -53,6 +53,7 @@ import com.github.iusmac.sevensim.test.TestUtils.setAreUiccApplicationsEnabled
 import com.github.iusmac.sevensim.test.TestUtils.useAospPlatformSignature
 import com.github.iusmac.sevensim.test.TestUtils.waitWorkerThreadLooperUntilIdle
 import com.github.iusmac.sevensim.test.actionOnChild
+import com.github.iusmac.sevensim.test.captureRoboImage
 import com.github.iusmac.sevensim.test.hideScrollingViewScrollbars
 import com.github.iusmac.sevensim.test.withPreferenceKey
 // Note: for a proper screenshot test of the SimListActivity, we shadow it with the
@@ -634,6 +635,7 @@ class SimListActivityTest {
 
                 // Wait for the ViewModel to process the async SIM state change request
                 waitActivityWorkerThreadUntilIdle()
+                shadowOf(Looper.getMainLooper()).idle()
 
                 // Simulate a subscription change event is fired due to the subscription state alter
                 shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(subInfo)
@@ -643,7 +645,7 @@ class SimListActivityTest {
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
 
-                onSimEntryAt(0).captureRoboImage()
+                onSimEntryAt(0).captureRoboImage(endAnimations = true /* switch ripple effect */)
             }
         }
 
