@@ -2765,7 +2765,7 @@ class SchedulerActivityTest {
                 onDayOfWeek().captureRoboImage()
                 repeat(7) { index ->
                     onDayOfWeek(index + 1).perform(click())
-                    onDayOfWeek().captureRoboImage()
+                    onDayOfWeek().captureRoboImage(endAnimations = true /* ripple effect */)
                 }
             }
         }
@@ -3223,10 +3223,10 @@ class SchedulerActivityTest {
                 onArrowView().captureRoboImage()
                 onArrowView().perform(click())
                 // Capture expanded state
-                onArrowView().captureRoboImage()
+                onArrowView().captureRoboImage(endAnimations = true /* ripple effect */)
                 onArrowView().perform(click())
                 // Capture collapsed state
-                onArrowView().captureRoboImage()
+                onArrowView().captureRoboImage(endAnimations = true /* ripple effect */)
             }
         }
 

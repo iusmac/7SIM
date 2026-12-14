@@ -609,7 +609,8 @@ class SimListActivityTest {
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
                 hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
-                onSimEntryAt(0).perform(switchClick()).captureRoboImage()
+                onSimEntryAt(0).perform(switchClick())
+                    .captureRoboImage(endAnimations = true /* switch ripple effect */)
             }
         }
 
@@ -631,7 +632,9 @@ class SimListActivityTest {
                 waitActivityWorkerThreadUntilIdle()
                 shadowOf(Looper.getMainLooper()).idle()
                 hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
-                onSimEntryAt(0).perform(switchClick()).captureRoboImage()
+                onSimEntryAt(0).perform(switchClick())
+                    .captureRoboImage(endAnimations = true /* switch ripple effect */)
+
 
                 // Wait for the ViewModel to process the async SIM state change request
                 waitActivityWorkerThreadUntilIdle()
