@@ -74,8 +74,12 @@ public final class TelephonyControllerTest extends MockitoHiltAndroidTestBase {
     @Inject
     TelephonyController mTelephonyController;
 
+    private SubscriptionsImplLegacy mSubscriptions;
+
     @Inject
-    SubscriptionsImplLegacy mSubscriptions;
+    void provideSubscriptions(final Subscriptions subscriptions) {
+        mSubscriptions = (SubscriptionsImplLegacy) subscriptions;
+    }
 
     @Test
     public void test_setSimState_ShouldAbortPreemptivelyWhenEnablingInAirplaneMode() {

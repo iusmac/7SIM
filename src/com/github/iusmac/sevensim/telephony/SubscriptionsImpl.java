@@ -16,7 +16,6 @@ import java.util.Iterator;
 
 import javax.inject.Inject;
 import javax.inject.Named;
-import javax.inject.Singleton;
 
 /**
  * {@inheritDoc}
@@ -29,7 +28,6 @@ import javax.inject.Singleton;
  * <p>A device is considered to be using the newer RIL when the response of
  * {@link TelephonyUtils#canDisableUiccSubscription} is {@code true}.
  */
-@Singleton
 public final class SubscriptionsImpl extends Subscriptions {
     @Inject
     SubscriptionsImpl(final @ApplicationContext Context context,

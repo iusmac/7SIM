@@ -19,11 +19,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowSubscriptionManager.SubscriptionInfoBuilder;
 
@@ -48,17 +50,33 @@ import static org.robolectric.Shadows.shadowOf;
 
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner.class)
+@Config(shadows = ShadowSubscriptionManagerHiddenApi.class)
 public final class SubscriptionControllerTest extends MockitoHiltAndroidTestBase {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 
     @Inject
     SubscriptionManager mSubscriptionManager;
 
-    @Inject
-    SubscriptionController mSubscriptionController;
+    private SubscriptionController mSubscriptionController;
 
+    private SubscriptionsImpl mSubscriptions;
+
+    /**
+     * NOTE: SubscriptionController is meant only for devices that can disable subscriptions and it
+     * expects SubscriptionsImpl dependency, which is determined during injection, so we need to
+     * enable support for it preemptively to ensure everyone sees the right singleton instance.
+     */
     @Inject
-    SubscriptionsImpl mSubscriptions;
+    void provideSubscriptionsDependencies(final Provider<Subscriptions> subscriptionsProvider,
+            final Provider<SubscriptionController> subscriptionControllerProvider) {
+        Shadow.<ShadowSubscriptionManagerHiddenApi>extract(mSubscriptionManager)
+            .setCanDisablePhysicalSubscription(true);
+
+        mSubscriptions = (SubscriptionsImpl) subscriptionsProvider.get();
+
+        // NOTE: build after building SubscriptionsImpl at least once, which is a singleton
+        mSubscriptionController = subscriptionControllerProvider.get();
+    }
 
     @Test
     public void test_setUiccApplicationsEnabled_ShouldUnconditionallyNotifyListenerOnNonexistentSubscription() {
@@ -115,7 +133,6 @@ public final class SubscriptionControllerTest extends MockitoHiltAndroidTestBase
     }
 
     @Test
-    @Config(shadows = ShadowSubscriptionManagerHiddenApi.class)
     public void test_setUiccApplicationsEnabled_ShouldSetWantedEnabledStateImmediately() {
         final var subInfo = SubscriptionInfoBuilder.newBuilder()
             .setId(1)
@@ -132,7 +149,6 @@ public final class SubscriptionControllerTest extends MockitoHiltAndroidTestBase
     }
 
     @Test
-    @Config(shadows = ShadowSubscriptionManagerHiddenApi.class)
     public void test_setUiccApplicationsEnabled_ShouldReleaseBlockSyncFlagOnCompletion() {
         final var subInfo = SubscriptionInfoBuilder.newBuilder()
             .setId(1)
