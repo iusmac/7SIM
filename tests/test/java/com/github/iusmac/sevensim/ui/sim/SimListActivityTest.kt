@@ -167,12 +167,19 @@ class SimListActivityTest {
             // For the very first subscription change event debouncing is not applied
             assertThat(shadowOf(activityWorkerLooper).nextScheduledTaskTime, `is`(Duration.ZERO))
 
+            // Ensure ViewModel finished updating UI
+            waitActivityWorkerThreadUntilIdle()
+            shadowOf(Looper.getMainLooper()).idle()
+
             val emptySubInfoList = kotlin.emptyArray<SubscriptionInfo>()
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(*emptySubInfoList)
+            shadowOf(Looper.getMainLooper()).runOneTask() // dispatch onSubscriptionsChanged()
             ShadowSystemClock.advanceBy(Duration.ofMillis(1))
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(*emptySubInfoList)
+            shadowOf(Looper.getMainLooper()).runOneTask() // dispatch onSubscriptionsChanged()
             ShadowSystemClock.advanceBy(Duration.ofMillis(1))
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(*emptySubInfoList)
+            shadowOf(Looper.getMainLooper()).runOneTask() // dispatch onSubscriptionsChanged()
 
             val debounceDelayDuration = shadowOf(activityWorkerLooper).nextScheduledTaskTime
                 .minus(Duration.ofMillis(SystemClock.uptimeMillis()))
