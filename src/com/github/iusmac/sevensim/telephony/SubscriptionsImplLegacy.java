@@ -20,7 +20,6 @@ import java.util.Optional;
 
 import javax.inject.Inject;
 import javax.inject.Named;
-import javax.inject.Singleton;
 
 import static android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID;
 
@@ -44,7 +43,6 @@ import static android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID;
  * <p>A device is considered to be using the legacy RIL when the response of
  * {@link TelephonyUtils#canDisableUiccSubscription} is {@code false}.
  */
-@Singleton
 public final class SubscriptionsImplLegacy extends Subscriptions {
     private final TelephonyUtils mTelephonyUtils;
     private final SysProp mSimSubIdSysProp;

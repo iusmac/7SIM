@@ -40,11 +40,11 @@ public final class SubscriptionController {
     @Inject
     SubscriptionController(final Logger.Factory loggerFactory,
             final SubscriptionManager subscriptionManager,
-            final SubscriptionsImpl subscriptions) {
+            final Subscriptions subscriptions) {
 
         mLogger = loggerFactory.create(getClass().getSimpleName());
         mSubManager = subscriptionManager;
-        mSubscriptions = subscriptions;
+        mSubscriptions = (SubscriptionsImpl) subscriptions;
     }
 
     /**

@@ -83,12 +83,12 @@ public final class TelephonyController {
     public TelephonyController(final @ApplicationContext Context context,
             final Logger.Factory loggerFactory,
             final TelephonyManager telephonyManager,
-            final SubscriptionsImplLegacy subscriptions) {
+            final Subscriptions subscriptions) {
 
         mContext = context;
         mLogger = loggerFactory.create(getClass().getSimpleName());
         mTelephonyManager = telephonyManager;
-        mSubscriptions = subscriptions;
+        mSubscriptions = (SubscriptionsImplLegacy) subscriptions;
     }
 
     /**
