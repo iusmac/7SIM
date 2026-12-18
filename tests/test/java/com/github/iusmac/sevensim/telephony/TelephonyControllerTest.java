@@ -12,6 +12,7 @@ import android.telephony.TelephonyManager;
 import com.android.internal.telephony.PhoneConstants;
 
 import com.github.iusmac.sevensim.R;
+import com.github.iusmac.sevensim.test.DummySubscriptionsChangedListener;
 import com.github.iusmac.sevensim.test.MockitoHiltAndroidTestBase;
 import com.github.iusmac.sevensim.test.ShadowTelephonyManagerHiddenApi;
 
@@ -73,8 +74,12 @@ public final class TelephonyControllerTest extends MockitoHiltAndroidTestBase {
     @Inject
     TelephonyController mTelephonyController;
 
+    private SubscriptionsImplLegacy mSubscriptions;
+
     @Inject
-    SubscriptionsImplLegacy mSubscriptions;
+    void provideSubscriptions(final Subscriptions subscriptions) {
+        mSubscriptions = (SubscriptionsImplLegacy) subscriptions;
+    }
 
     @Test
     public void test_setSimState_ShouldAbortPreemptivelyWhenEnablingInAirplaneMode() {
@@ -104,14 +109,14 @@ public final class TelephonyControllerTest extends MockitoHiltAndroidTestBase {
         Settings.Global.putInt(mApplicationContext.getContentResolver(),
                 Settings.Global.AIRPLANE_MODE_ON, 1);
 
-        final var result = new boolean[1];
-        mSubscriptions.addOnSubscriptionsChangedListener(() -> result[0] = true);
+        final var listener = new DummySubscriptionsChangedListener();
+        mSubscriptions.addOnSubscriptionsChangedListener(listener);
+        assertThat(listener.subscriptionChangedCount, is(0));
+        shadowOf(mApplicationContext.getMainLooper()).idle(); // dispatch onSubscriptionsChanged()
+        assertThat(listener.subscriptionChangedCount, is(1));
 
-        final boolean listenerWasUnconditionallyNotified = assertFutureDone(EXECUTOR.submit(() -> {
-            mTelephonyController.setSimState(0, true, false);
-            return result[0];
-        }));
-        assertTrue(listenerWasUnconditionallyNotified);
+        assertFutureDone(EXECUTOR.submit(() -> mTelephonyController.setSimState(0, true, false)));
+        assertThat(listener.subscriptionChangedCount, is(2));
     }
 
     @Test
@@ -128,14 +133,14 @@ public final class TelephonyControllerTest extends MockitoHiltAndroidTestBase {
 
     @Test
     public void test_setSimState_ShouldUnconditionallyNotifyListenerOnNonexistentSubscription() {
-        final var result = new boolean[1];
-        mSubscriptions.addOnSubscriptionsChangedListener(() -> result[0] = true);
+        final var listener = new DummySubscriptionsChangedListener();
+        mSubscriptions.addOnSubscriptionsChangedListener(listener);
+        assertThat(listener.subscriptionChangedCount, is(0));
+        shadowOf(mApplicationContext.getMainLooper()).idle(); // dispatch onSubscriptionsChanged()
+        assertThat(listener.subscriptionChangedCount, is(1));
 
-        final boolean listenerWasUnconditionallyNotified = assertFutureDone(EXECUTOR.submit(() -> {
-            mTelephonyController.setSimState(0, true, false);
-            return result[0];
-        }));
-        assertTrue(listenerWasUnconditionallyNotified);
+        assertFutureDone(EXECUTOR.submit(() -> mTelephonyController.setSimState(0, true, false)));
+        assertThat(listener.subscriptionChangedCount, is(2));
     }
 
     @Test
@@ -518,19 +523,20 @@ public final class TelephonyControllerTest extends MockitoHiltAndroidTestBase {
         Shadow.<ShadowTelephonyManagerHiddenApi>extract(mTelephonyManager)
             .setSimPowerStateResult(TelephonyManager.SET_SIM_POWER_STATE_NOT_SUPPORTED);
 
-        final var result = new boolean[1];
-        mSubscriptions.addOnSubscriptionsChangedListener(() -> result[0] = true);
+        final var listener = new DummySubscriptionsChangedListener();
+        mSubscriptions.addOnSubscriptionsChangedListener(listener);
+        assertThat(listener.subscriptionChangedCount, is(0));
+        shadowOf(mApplicationContext.getMainLooper()).idle(); // dispatch onSubscriptionsChanged()
+        assertThat(listener.subscriptionChangedCount, is(1));
 
-        final boolean listenerWasUnconditionallyNotified = assertFutureDone(EXECUTOR.submit(() -> {
-            mTelephonyController.setSimState(subInfo.getSimSlotIndex(), false, false);
-            return result[0];
-        }));
+        assertFutureDone(EXECUTOR.submit(() ->
+                    mTelephonyController.setSimState(subInfo.getSimSlotIndex(), false, false)));
 
         // Ensure the state was reverted as well
         verify(mTelephonyManager, times(2)).setSimPowerStateForSlot(eq(subInfo.getSimSlotIndex()),
                 anyInt(), any(), any());
 
-        assertTrue(listenerWasUnconditionallyNotified);
+        assertThat(listener.subscriptionChangedCount, is(2));
     }
 
     @Test
@@ -544,19 +550,20 @@ public final class TelephonyControllerTest extends MockitoHiltAndroidTestBase {
         // Persist as DISABLED to trigger restoring when looking for this subscription
         assertFutureDone(EXECUTOR.submit(() -> mSubscriptions.persistSubscription(disabledSub)));
 
-        final var result = new boolean[1];
-        mSubscriptions.addOnSubscriptionsChangedListener(() -> result[0] = true);
+        final var listener = new DummySubscriptionsChangedListener();
+        mSubscriptions.addOnSubscriptionsChangedListener(listener);
+        assertThat(listener.subscriptionChangedCount, is(0));
+        shadowOf(mApplicationContext.getMainLooper()).idle(); // dispatch onSubscriptionsChanged()
+        assertThat(listener.subscriptionChangedCount, is(1));
 
-        final boolean listenerWasUnconditionallyNotified = assertFutureDone(EXECUTOR.submit(() -> {
-            mTelephonyController.setSimState(disabledSub.getSlotIndex(), true, false);
-            return result[0];
-        }));
+        assertFutureDone(EXECUTOR.submit(() ->
+                    mTelephonyController.setSimState(disabledSub.getSlotIndex(), true, false)));
 
         // Ensure state was not reverted
         verify(mTelephonyManager, times(1)).setSimPowerStateForSlot(eq(disabledSub.getSlotIndex()),
                 anyInt(), any(), any());
 
-        assertTrue(listenerWasUnconditionallyNotified);
+        assertThat(listener.subscriptionChangedCount, is(2));
     }
 
     @Test
@@ -571,19 +578,20 @@ public final class TelephonyControllerTest extends MockitoHiltAndroidTestBase {
         Shadow.<ShadowTelephonyManagerHiddenApi>extract(mTelephonyManager)
             .setSimPowerStateResult(TelephonyManager.SET_SIM_POWER_STATE_ALREADY_IN_STATE);
 
-        final var result = new boolean[1];
-        mSubscriptions.addOnSubscriptionsChangedListener(() -> result[0] = true);
+        final var listener = new DummySubscriptionsChangedListener();
+        mSubscriptions.addOnSubscriptionsChangedListener(listener);
+        assertThat(listener.subscriptionChangedCount, is(0));
+        shadowOf(mApplicationContext.getMainLooper()).idle(); // dispatch onSubscriptionsChanged()
+        assertThat(listener.subscriptionChangedCount, is(1));
 
-        final boolean listenerWasUnconditionallyNotified = assertFutureDone(EXECUTOR.submit(() -> {
-            mTelephonyController.setSimState(subInfo.getSimSlotIndex(), false, false);
-            return result[0];
-        }));
+        assertFutureDone(EXECUTOR.submit(() ->
+                    mTelephonyController.setSimState(subInfo.getSimSlotIndex(), false, false)));
 
         // Ensure state was not reverted
         verify(mTelephonyManager, times(1)).setSimPowerStateForSlot(eq(subInfo.getSimSlotIndex()),
                 anyInt(), any(), any());
 
-        assertTrue(listenerWasUnconditionallyNotified);
+        assertThat(listener.subscriptionChangedCount, is(1));
     }
 
     @Test

@@ -4,7 +4,6 @@ import android.content.res.Resources
 import android.os.Build.VERSION_CODES.Q
 import android.os.Looper
 import android.util.Log
-import android.view.ViewConfiguration
 
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -20,14 +19,12 @@ import com.github.iusmac.sevensim.test.ActivityLauncher
 import com.github.iusmac.sevensim.test.LogItemPropertyMatchers.*
 import com.github.iusmac.sevensim.test.RoborazziTestBase
 import com.github.iusmac.sevensim.test.TestUtils.setIsSystemApplication
-import com.github.iusmac.sevensim.test.captureRoboImage
+import com.github.iusmac.sevensim.test.hideScrollingViewScrollbars
 import com.github.iusmac.sevensim.test.withPreferenceKey
 
 import com.github.takahirom.roborazzi.captureRoboImage
 
 import dagger.hilt.android.testing.HiltAndroidTest
-
-import java.time.Duration
 
 import javax.inject.Inject
 import javax.inject.Provider
@@ -127,7 +124,8 @@ class PreferenceListActivityTest {
         @Test
         @Config(minSdk = Q)
         fun `test should be grayed out when cannot hide`() = onActivity {
-            onPreference().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+            onPreference().captureRoboImage()
         }
 
         @Test
@@ -135,7 +133,8 @@ class PreferenceListActivityTest {
         fun `test should not be grayed out when can hide`() {
             setIsSystemApplication(mApplicationContext, true, false)
             onActivity {
-                onPreference().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onPreference().captureRoboImage()
             }
         }
 
@@ -148,7 +147,8 @@ class PreferenceListActivityTest {
                 onPreference().perform(click())
                 // Recreate to simulate freshly opened activity or configuration change
                 scenario.recreate()
-                onPreference().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onPreference().captureRoboImage()
             }
         }
 
@@ -157,7 +157,8 @@ class PreferenceListActivityTest {
         fun `test should remember user choice even if cannot hide anymore`() {
             mLauncherIconVisibilityManagerProvider.get().setVisibility(false)
             onActivity {
-                onPreference().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+                hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+                onPreference().captureRoboImage()
             }
         }
 
@@ -198,9 +199,6 @@ private fun onActivity(
 /** Creates a {@link ViewInteraction} that scrolls to a preference with the given key. */
 private fun onPreferenceWithKey(keyResId: Int): ViewInteraction =
     onView(withPreferenceKey(keyResId)).perform(scrollTo())
-
-private val SCROLL_BAR_FADE_DURATION =
-    Duration.ofMillis(ViewConfiguration.getScrollBarFadeDuration().toLong())
 
 private val PreferenceListActivity.preferenceDataStore
     get() = supportFragmentManager.fragments
