@@ -45,6 +45,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
 
 import org.hamcrest.Matcher;
 
@@ -59,6 +60,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameter;
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm;
 import org.robolectric.shadows.ShadowSubscriptionManager.SubscriptionInfoBuilder;
@@ -522,31 +524,16 @@ public final class SubscriptionSchedulerTest {
         }
     }
 
-    /**
-     * Tests for {@link SubscriptionScheduler#syncAllSubscriptionsEnabledState} and
-     * {@link SubscriptionScheduler#syncSubscriptionEnabledState}.
-     */
-    @HiltAndroidTest
-    @RunWith(RobolectricTestRunner.class)
-    public static final class SubscriptionEnabledStateSyncing extends BaseWithDatabaseAccess {
-        private static final SubscriptionScheduleEntity SCHED_START_SUN_12AM_SUB1 =
+    static class BaseSubscriptionEnabledStateSyncing extends BaseWithDatabaseAccess {
+        static final SubscriptionScheduleEntity SCHED_START_SUN_12AM_SUB1 =
             new SubscriptionScheduleEntity();
-        private static final SubscriptionScheduleEntity SCHED_END_SUN_12AM_SUB1 =
+        static final SubscriptionScheduleEntity SCHED_END_SUN_12AM_SUB1 =
             new SubscriptionScheduleEntity();
 
-        private static final SubscriptionScheduleEntity SCHED_START_SUN_1AM_SUB2 =
+        static final SubscriptionScheduleEntity SCHED_START_SUN_1AM_SUB2 =
             new SubscriptionScheduleEntity();
-        private static final SubscriptionScheduleEntity SCHED_END_SUN_12AM_SUB2 =
+        static final SubscriptionScheduleEntity SCHED_END_SUN_12AM_SUB2 =
             new SubscriptionScheduleEntity();
-
-        @Inject
-        TelecomManager mTelecomManager;
-
-        @Inject
-        TelephonyController mTelephonyController;
-
-        @Inject
-        SubscriptionsImpl mSubscriptionsImpl;
 
         @Override
         public void setUp() {
@@ -580,6 +567,22 @@ public final class SubscriptionSchedulerTest {
             setScheduleDaysOfWeek(SCHED_END_SUN_12AM_SUB2, SUNDAY);
             insert(SCHED_END_SUN_12AM_SUB2);
         }
+    }
+
+    /**
+     * Tests for {@link SubscriptionScheduler#syncSubscriptionEnabledState} and
+     * {@link SubscriptionScheduler#syncAllSubscriptionsEnabledState} targeting the devices using
+     * the legacy RIL to control the subscription state on individual physical (non-eUICC) SIM
+     * cards, therefore they need the {@link SubscriptionsImplLegacy} and {@link TelephonyController}.
+     */
+    @HiltAndroidTest
+    @RunWith(RobolectricTestRunner.class)
+    public static final class SubscriptionEnabledStateSyncingLegacyRIL extends BaseSubscriptionEnabledStateSyncing {
+        @Inject
+        TelecomManager mTelecomManager;
+
+        @Inject
+        TelephonyController mTelephonyController;
 
         @Test
         public void test_syncSubscriptionEnabledState_UndefinedSubscriptionId() {
@@ -755,30 +758,6 @@ public final class SubscriptionSchedulerTest {
             final var expectedEnabled = false;
             verify(mTelephonyController, times(1)).setSimState(sub.getSlotIndex(), expectedEnabled,
                     expectedKeepDisabledAcrossBoots);
-        }
-
-        @Test
-        public void test_syncSubscriptionEnabledState_ShouldSyncUiccSubscriptionStateWhenDiffers() {
-            final int subId = SCHED_START_SUN_1AM_SUB2.getSubscriptionId();
-
-            final var subInfoBuilder = SubscriptionInfoBuilder.newBuilder();
-            subInfoBuilder.setId(subId);
-            setAvailableSubscriptionInfoList(subInfoBuilder);
-
-            final var overrideUserPreference = true;
-            assertFutureDone(EXECUTOR.submit(() -> {
-                // Note that, there's no way to naturally do the device RIL configuration switch
-                // while in the test environment, so we'll manually do it by swapping the
-                // Subscriptions implementations in order to trigger the other branch
-                when(mSubscriptions.getSubscriptionForSubId(anyInt())).thenAnswer((invocation) ->
-                        mSubscriptionsImpl.getSubscriptionForSubId(invocation.getArgument(0)));
-                mSubscriptionScheduler.syncSubscriptionEnabledState(subId, MONDAY_01_00_55PM,
-                        overrideUserPreference);
-            }));
-
-            assertThat(assertFutureDone(EXECUTOR.submit(() ->
-                        mSubscriptions.getSubscriptionForSubId(subId))).get().getSimState(),
-                    is(SimState.ENABLED));
         }
 
         @Test
@@ -968,6 +947,59 @@ public final class SubscriptionSchedulerTest {
             verify(mSubscriptionScheduler, times(1))
                 .syncSubscriptionEnabledState(sub2.getId(), MONDAY_01_00_55PM,
                         overrideUserPreference);
+        }
+    }
+
+    /**
+     * Tests for {@link SubscriptionScheduler#syncSubscriptionEnabledState} targeting the devices
+     * using the newer RIL to control the subscription state on individual physical (non-eUICC) SIM
+     * cards, therefore they need the {@link SubscriptionsImpl} and {@link SubscriptionController}.
+     */
+    @HiltAndroidTest
+    @RunWith(RobolectricTestRunner.class)
+    public static final class SubscriptionEnabledStateSyncing extends BaseSubscriptionEnabledStateSyncing {
+        private SubscriptionsImpl mSubscriptions;
+        private SubscriptionScheduler mSubscriptionScheduler;
+
+        @Inject
+        @Override
+        void provideSubscriptions(final Provider<Subscriptions> subscriptionsProvider) {
+            // Handled by provideSubscriptionsDependencies
+        }
+
+        /**
+         * NOTE: SubscriptionController is meant only for devices that can disable subscriptions and it
+         * expects SubscriptionsImpl dependency, which is determined during injection, so we need to
+         * enable support for it preemptively to ensure everyone sees the right singleton instance.
+         */
+        @Inject
+        void provideSubscriptionsDependencies(final Provider<Subscriptions> subscriptionsProvider,
+                final Provider<SubscriptionScheduler> subscriptionSchedulerProvider) {
+
+            setCanDisablePhysicalSubscription(true);
+
+            mSubscriptions = (SubscriptionsImpl) subscriptionsProvider.get();
+
+            // NOTE: build after building SubscriptionsImpl at least once, which is a singleton
+            mSubscriptionScheduler = subscriptionSchedulerProvider.get();
+        }
+
+        @Test
+        public void test_syncSubscriptionEnabledState_ShouldSyncUiccSubscriptionStateWhenDiffers() {
+            final int subId = SCHED_START_SUN_1AM_SUB2.getSubscriptionId();
+
+            final var subInfoBuilder = SubscriptionInfoBuilder.newBuilder();
+            subInfoBuilder.setId(subId);
+            setAvailableSubscriptionInfoList(subInfoBuilder);
+
+            final var overrideUserPreference = true;
+            assertFutureDone(EXECUTOR.submit(() ->
+                        mSubscriptionScheduler.syncSubscriptionEnabledState(subId,
+                            MONDAY_01_00_55PM, overrideUserPreference)));
+
+            assertThat(assertFutureDone(EXECUTOR.submit(() ->
+                        mSubscriptions.getSubscriptionForSubId(subId))).get().getSimState(),
+                    is(SimState.ENABLED));
         }
     }
 
@@ -1679,12 +1711,16 @@ public final class SubscriptionSchedulerTest {
         SubscriptionManager mSubscriptionManager;
 
         @Inject
-        Subscriptions mSubscriptions;
+        void provideSubscriptions(final Provider<Subscriptions> subscriptionsProvider) {
+            mSubscriptions = subscriptionsProvider.get();
+        }
 
         @Inject
         AppDatabaseDE mAppDatabaseDE;
 
         SubscriptionSchedulesDao mSubscriptionSchedulesDao;
+
+        Subscriptions mSubscriptions;
 
         @Override
         public void setUp() {
@@ -1729,6 +1765,11 @@ public final class SubscriptionSchedulerTest {
 
         void setAvailableSubscriptionInfoList(final List<SubscriptionInfo> subInfos) {
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfoList(subInfos);
+        }
+
+        void setCanDisablePhysicalSubscription(final boolean canDisable) {
+            Shadow.<ShadowSubscriptionManagerHiddenApi>extract(mSubscriptionManager)
+                .setCanDisablePhysicalSubscription(canDisable);
         }
     }
 }
