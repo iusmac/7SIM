@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Taken from frameworks/base/core/res/res/values/arrays.xml -->
-    <array name="sim_colors">
+    <array name="sim_colors" tools:ignore="InconsistentArrays">
         <item>@color/Teal_700</item>
         <item>@color/Blue_700</item>
         <item>@color/Indigo_700</item>
@@ -18,7 +18,7 @@
         <item>@color/SIM_color_orange</item>
     </array>
 
-    <array name="sim_dark_mode_colors">
+    <array name="sim_dark_mode_colors" tools:ignore="InconsistentArrays">
         <item>@color/Teal_300</item>
         <item>@color/Blue_300</item>
         <item>@color/Indigo_300</item>
