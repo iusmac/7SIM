@@ -889,7 +889,7 @@ class SimListActivityTest {
                     // get a Resources.NotFoundException. Sometimes, the generated resource Id
                     // exists but getIntArray returns an empty array or even a wrong array due a
                     // collision with a resource different from our resource
-                    if (getApplicationInfo().targetSdkVersion === Build.VERSION.SDK_INT) {
+                    if (getApplicationInfo().targetSdkVersion == Build.VERSION.SDK_INT) {
                         getIntArray(com.android.internal.R.array.sim_colors)
                     } else { // silver bullet (slower) via reflection to cover all other cases
                         val androidInternalR = Class.forName("com.android.internal.R\$array")
