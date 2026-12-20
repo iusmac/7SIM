@@ -2,12 +2,6 @@ import com.android.build.api.artifact.SingleArtifact
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 buildscript {
-    ext {
-        jars = [
-            android_hidden       :  'android-37.jar'
-        ]
-    }
-
     dependencies {
         classpath "io.github.takahirom.roborazzi:roborazzi-gradle-plugin:${libs.versions.roborazzi.get()}"
     }
@@ -20,6 +14,12 @@ plugins {
     alias(libs.plugins.errorprone) apply false
     alias(libs.plugins.kover) apply false
     alias(libs.plugins.roborazzi) apply false
+}
+
+ext {
+    jars = [
+        android_hidden: 'android-37.jar'
+    ]
 }
 
 allprojects {
@@ -83,16 +83,16 @@ configurations.create("mockitoAgent") {
 }
 
 tasks.withType(Test) {
-    jvmArgs("-javaagent:${configurations.mockitoAgent.asPath}")
+    jvmArgs = ["-javaagent:${configurations.mockitoAgent.asPath}"]
 }
 
 android {
-    namespace 'com.github.iusmac.sevensim'
+    namespace = 'com.github.iusmac.sevensim'
 
     defaultConfig {
-        applicationId 'com.github.iusmac.sevensim'
-        versionCode versionNameCommon[0].replaceAll(/\D/, '') as Integer // "x.y.z" => xyz
-        testInstrumentationRunner 'com.github.iusmac.sevensim.HiltTestRunner'
+        applicationId = 'com.github.iusmac.sevensim'
+        versionCode = versionNameCommon[0].replaceAll(/\D/, '') as Integer // "x.y.z" => xyz
+        testInstrumentationRunner = 'com.github.iusmac.sevensim.HiltTestRunner'
         kapt {
             arguments {
                 arg("room.schemaLocation", "$projectDir/schemas")
@@ -133,22 +133,22 @@ android {
     final def keystoreProperties = new Properties()
     keystoreProperties.load(new FileInputStream(file('keystore.properties')))
     def releaseSigning = signingConfigs.create('release') {
-        keyAlias keystoreProperties['keyAlias']
-        keyPassword keystoreProperties['keyPassword']
-        storeFile file(keystoreProperties['storeFile'])
-        storePassword keystoreProperties['storePassword']
+        keyAlias = keystoreProperties['keyAlias']
+        keyPassword = keystoreProperties['keyPassword']
+        storeFile = file(keystoreProperties['storeFile'])
+        storePassword = keystoreProperties['storePassword']
     }
 
     buildTypes {
         all {
-            buildConfigField 'boolean', 'DEBUG_OPT', 'false'
-            signingConfig releaseSigning
+            buildConfigField('boolean', 'DEBUG_OPT', 'false')
+            signingConfig = releaseSigning
         }
         release {
-            buildConfigField 'boolean', 'DEBUG_OPT', isReleaseDebugOpt().toString()
-            shrinkResources true
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.flags'
+            buildConfigField('boolean', 'DEBUG_OPT', isReleaseDebugOpt().toString())
+            shrinkResources = true
+            minifyEnabled = true
+            proguardFiles(getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.flags')
         }
     }
 
@@ -179,8 +179,8 @@ android {
     lint {
         // Instead of failing the build due to missing translations, just inform us to avoid
         // mistakes during manual import
-        informational 'MissingTranslation'
-        disable 'GradlePluginVersion'
+        informational += ['MissingTranslation']
+        disable += ['GradlePluginVersion']
     }
 
     dependenciesInfo {
@@ -296,7 +296,7 @@ dependencies {
 }
 
 kapt {
-    correctErrorTypes true
+    correctErrorTypes = true
 }
 
 kover {
@@ -367,9 +367,9 @@ def gitDescribeTag(final String pattern, final String commitIsh) {
  * Boolean as Integer is allowed.
  */
 def isReleaseDebugOpt() {
-    final def String debugOpt = [
+    final def debugOpt = [
         System.getenv('RELEASE_DEBUG_OPT'),
-        project.properties.releaseDebugOpt
+        project.findProperty('releaseDebugOpt')
     ]
     return debugOpt.contains('1') || debugOpt.contains('true')
 }

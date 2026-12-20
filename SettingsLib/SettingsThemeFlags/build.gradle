@@ -3,10 +3,9 @@ plugins {
 }
 
 android {
-    namespace 'com.android.settingslib.widget.theme.flags'
-
+    namespace = 'com.android.settingslib.widget.theme.flags'
     defaultConfig {
-        minSdk 23
+        minSdk = 23
     }
 
     sourceSets {

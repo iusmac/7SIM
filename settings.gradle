@@ -41,8 +41,8 @@ include ':SettingsLib:SettingsThemeFlags'
 include ':SettingsLib:TwoTargetPreference'
 
 android {
-    compileSdk 37
-    minSdk 29
-    targetSdk 37
-    buildToolsVersion '37.0.0'
+    compileSdk = 37
+    minSdk = 29
+    targetSdk = 37
+    buildToolsVersion = '37.0.0'
 }

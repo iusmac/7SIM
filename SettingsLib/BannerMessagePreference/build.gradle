@@ -5,24 +5,23 @@ plugins {
 def SettingsLibBannerMessagePreference = '../fwb/packages/SettingsLib/BannerMessagePreference'
 
 android {
-    namespace 'com.android.settingslib.widget.preference.banner'
-
+    namespace = 'com.android.settingslib.widget.preference.banner'
     defaultConfig {
-        minSdk 28
-        versionCode 1
-        versionName "1.0"
+        minSdk = 28
+        versionCode = 1
+        versionName = "1.0"
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     lint {
-        checkReleaseBuilds false
-        abortOnError false
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     sourceSets {
@@ -34,7 +33,7 @@ android {
     }
 }
 
-addCompileOnlyJar(jars.android_hidden)
+addCompileOnlyJar(rootProject.ext.jars.android_hidden)
 
 dependencies {
     implementation libs.material
