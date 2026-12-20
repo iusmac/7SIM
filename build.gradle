@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 buildscript {
@@ -114,12 +115,17 @@ android {
             }
             final def semVer = versionNameCommon[0]
             final def apkFileName = String.format('%s-%s-%s.apk', project.name, semVer, buildTypeName)
+            final def capitalizedVariantName = variant.name.capitalize()
             // Registers a task to copy the generated APK with our custom name
-            tasks.register("rename${variant.name.capitalize()}Apk", Copy) {
-                from(variant.artifacts.get(SingleArtifact.APK))
+            def renameTask = tasks.register("rename${capitalizedVariantName}Apk", Copy) {
+                from(variant.artifacts.get(SingleArtifact.APK.INSTANCE))
                 include("*.apk")
                 into(layout.buildDirectory.dir("outputs/renamed-apk/${variant.name}"))
                 rename { apkFileName }
+            }
+            // Ensure CI/post-build script finds renamed APKs after assemble/build.
+            tasks.matching { it.name == "assemble${capitalizedVariantName}" }.configureEach {
+                finalizedBy(renameTask)
             }
         }
     }
