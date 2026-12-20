@@ -958,13 +958,17 @@ public final class SubscriptionSchedulerTest {
     @HiltAndroidTest
     @RunWith(RobolectricTestRunner.class)
     public static final class SubscriptionEnabledStateSyncing extends BaseSubscriptionEnabledStateSyncing {
+        @SuppressWarnings("HidingField") // injecting of this is handled here and not in base class
         private SubscriptionsImpl mSubscriptions;
+
+        @SuppressWarnings("HidingField") // injecting of this is handled here and not in base class
         private SubscriptionScheduler mSubscriptionScheduler;
 
         @Inject
         @Override
+        @SuppressWarnings("unused")
         void provideSubscriptions(final Provider<Subscriptions> subscriptionsProvider) {
-            // Handled by provideSubscriptionsDependencies
+            // Handled by provideSubscriptionsDependencies; provider must not be resolved here.
         }
 
         /**

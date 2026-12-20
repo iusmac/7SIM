@@ -18,6 +18,7 @@ public class ShadowContextHiddenApi extends ShadowContextImpl {
         return startForegroundService(service);
     }
 
+    @Override
     @Implementation(minSdk = KITKAT)
     protected ComponentName startServiceAsUser(Intent service, UserHandle user) {
         return startService(service);

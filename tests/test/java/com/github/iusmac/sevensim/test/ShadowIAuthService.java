@@ -139,7 +139,10 @@ public class ShadowIAuthService {
             mShadow = shadow;
         }
 
-        @SuppressWarnings("unused")
+        @SuppressWarnings({
+            "unused",
+            "EffectivelyPrivate" // invoked by BiometricPrompt
+        })
         public void authenticate(IBinder token, long sessionId, int userId,
                 IBiometricServiceReceiver receiver, String opPackageName, Bundle bundle)
                 throws RemoteException {
@@ -167,7 +170,10 @@ public class ShadowIAuthService {
             mShadow = shadow;
         }
 
-        @SuppressWarnings("unused")
+        @SuppressWarnings({
+            "unused",
+            "EffectivelyPrivate" // invoked by BiometricPrompt
+        })
         public void authenticate(IBinder token, long sessionId, int userId,
                 IBiometricServiceReceiver receiver, String opPackageName, PromptInfo promptInfo)
                 throws RemoteException {
