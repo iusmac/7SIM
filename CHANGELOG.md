@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/iusmac/7SIM/compare/v2.4.0...v2.5.0) (2026-12-21)
+
+
+### :sparkles: Features
+
+* adapt to Android 17 ([#103](https://github.com/iusmac/7SIM/issues/103)) ([ca4bd3e](https://github.com/iusmac/7SIM/commit/ca4bd3ec24642f672fa387b4b148ba28415b0b5a))
+
 ## [2.4.0](https://github.com/iusmac/7SIM/compare/v2.3.1...v2.4.0) (2026-02-14)
 
 
