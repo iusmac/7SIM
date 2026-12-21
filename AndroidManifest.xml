@@ -5,7 +5,7 @@
     package="com.github.iusmac.sevensim"
     android:sharedUserId="android.uid.system">
 
-    <uses-feature android:name="android.hardware.telephony" android:required="true"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="true" tools:ignore="UnnecessaryRequiredFeature"/>
 
     <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:ignore="ProtectedPermissions"/>
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" tools:ignore="ProtectedPermissions"/>

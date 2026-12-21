@@ -64,7 +64,7 @@ public final class TelephonyTestModule {
     static TelephonyController provideTelephonyController(final @ApplicationContext Context context,
             final Logger.Factory loggerFactory,
             final TelephonyManager telephonyManager,
-            final SubscriptionsImplLegacy subscriptions) {
+            final Subscriptions subscriptions) {
 
         return spy(new TelephonyController(context, loggerFactory, telephonyManager,
                     subscriptions));

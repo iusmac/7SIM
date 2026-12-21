@@ -62,6 +62,7 @@ public final class TestUtils {
 
     /** A "Value Object" that holds any immutable value including {@code null}. */
     private static class ValueObject<V> {
+        @SuppressWarnings("EffectivelyPrivate") // accessed through public children classes
         public final V value;
 
         private ValueObject(final @Nullable V value) {

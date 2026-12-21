@@ -19,7 +19,6 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.widget.TextView
 import android.widget.TimePicker
 
@@ -84,6 +83,7 @@ import com.github.iusmac.sevensim.test.TestUtils.waitDatabasesUntilIdle
 import com.github.iusmac.sevensim.test.TestUtils.waitWorkerThreadLooperUntilIdle
 import com.github.iusmac.sevensim.test.actionOnChild
 import com.github.iusmac.sevensim.test.captureRoboImage
+import com.github.iusmac.sevensim.test.hideScrollingViewScrollbars
 import com.github.iusmac.sevensim.test.showsTime
 import com.github.iusmac.sevensim.test.withPreferenceKey
 import com.github.iusmac.sevensim.ui.AuthenticationPromptActivity
@@ -228,12 +228,19 @@ class SchedulerActivityTest {
             // For the very first subscription change event debouncing is not applied
             assertThat(shadowOf(activityWorkerLooper).nextScheduledTaskTime, `is`(Duration.ZERO))
 
+            // Ensure ViewModel finished updating UI
+            waitActivityWorkerThreadUntilIdle()
+            shadowOf(Looper.getMainLooper()).idle()
+
             val emptySubInfoList = kotlin.emptyArray<SubscriptionInfo>()
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(*emptySubInfoList)
+            shadowOf(Looper.getMainLooper()).runOneTask() // dispatch onSubscriptionsChanged()
             ShadowSystemClock.advanceBy(Duration.ofMillis(1))
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(*emptySubInfoList)
+            shadowOf(Looper.getMainLooper()).runOneTask() // dispatch onSubscriptionsChanged()
             ShadowSystemClock.advanceBy(Duration.ofMillis(1))
             shadowOf(mSubscriptionManager).setAvailableSubscriptionInfos(*emptySubInfoList)
+            shadowOf(Looper.getMainLooper()).runOneTask() // dispatch onSubscriptionsChanged()
 
             val debounceDelayDuration = shadowOf(activityWorkerLooper).nextScheduledTaskTime
                 .minus(Duration.ofMillis(SystemClock.uptimeMillis()))
@@ -657,7 +664,8 @@ class SchedulerActivityTest {
             // Ensure ViewModel finished updating UI
             waitActivityWorkerThreadUntilIdle()
             shadowOf(Looper.getMainLooper()).idle()
-            onBanner().captureRoboImage(idleFor = SCROLL_BAR_FADE_DURATION)
+            hideScrollingViewScrollbars() // avoid RecyclerView's scrollbars being captured mid-fade
+            onBanner().captureRoboImage()
         }
 
         private companion object {
@@ -2764,7 +2772,7 @@ class SchedulerActivityTest {
                 onDayOfWeek().captureRoboImage()
                 repeat(7) { index ->
                     onDayOfWeek(index + 1).perform(click())
-                    onDayOfWeek().captureRoboImage()
+                    onDayOfWeek().captureRoboImage(endAnimations = true /* ripple effect */)
                 }
             }
         }
@@ -3222,10 +3230,10 @@ class SchedulerActivityTest {
                 onArrowView().captureRoboImage()
                 onArrowView().perform(click())
                 // Capture expanded state
-                onArrowView().captureRoboImage()
+                onArrowView().captureRoboImage(endAnimations = true /* ripple effect */)
                 onArrowView().perform(click())
                 // Capture collapsed state
-                onArrowView().captureRoboImage()
+                onArrowView().captureRoboImage(endAnimations = true /* ripple effect */)
             }
         }
 
@@ -3754,9 +3762,6 @@ private val SUBSCRIPTIONS_CHANGED_DEBOUNCE_DURATION = Duration.ofMillis(300)
 /** Creates a {@link ViewInteraction} that pre-scrolls to a matching view. */
 private fun onViewPrescrolled(matcher: Matcher<View>): ViewInteraction =
     onView(matcher).perform(scrollTo())
-
-private val SCROLL_BAR_FADE_DURATION =
-    Duration.ofMillis(ViewConfiguration.getScrollBarFadeDuration().toLong())
 
 private val activityWorkerLooper
     get() = SchedulerActivity.sHandler?.looper

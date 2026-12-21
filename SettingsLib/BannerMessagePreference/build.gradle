@@ -1,40 +1,39 @@
 plugins {
     id 'com.android.library'
-    id 'org.jetbrains.kotlin.android'
 }
 
 def SettingsLibBannerMessagePreference = '../fwb/packages/SettingsLib/BannerMessagePreference'
 
 android {
-    namespace 'com.android.settingslib.widget.preference.banner'
-
+    namespace = 'com.android.settingslib.widget.preference.banner'
     defaultConfig {
-        minSdk 28
-        versionCode 1
-        versionName "1.0"
+        minSdk = 28
+        versionCode = 1
+        versionName = "1.0"
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     lint {
-        checkReleaseBuilds false
-        abortOnError false
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     sourceSets {
         main {
             res.srcDirs = ["${SettingsLibBannerMessagePreference}/res"]
             java.srcDirs = ["${SettingsLibBannerMessagePreference}/src"]
+            kotlin.srcDirs = ["${SettingsLibBannerMessagePreference}/src"]
         }
     }
 }
 
-addCompileOnlyJar(jars.android_hidden)
+addCompileOnlyJar(rootProject.ext.jars.android_hidden)
 
 dependencies {
     implementation libs.material
